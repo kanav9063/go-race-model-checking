@@ -1,0 +1,14 @@
+diff --git a/go/zk/fakezk/fakezk.go b/go/zk/fakezk/fakezk.go
+index b02789c0d1..0fcb0f168f 100644
+--- a/go/zk/fakezk/fakezk.go
++++ b/go/zk/fakezk/fakezk.go
+@@ -318,6 +318,9 @@ func (conn *zconn) Delete(zkPath string, version int) (err error) {
+ }
+ 
+ func (conn *zconn) Close() error {
++	conn.mu.Lock()
++	defer conn.mu.Unlock()
++
+ 	for _, watches := range conn.existWatches {
+ 		for _, c := range watches {
+ 			close(c)

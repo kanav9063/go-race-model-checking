@@ -1,0 +1,16 @@
+You are working in the hunt workspace for one known Go data race bug and one candidate fix:
+
+/path/to/runs/fv-grader-r3-20261204/hunt/CASEID
+
+cd there. Read GUIDE.md in that folder completely, then CASE.json, cand.patch and kit/, and do the task GUIDE.md describes. All deliverables go in out/ in that folder (RESULT.json is required). Nobody knows where cand.patch comes from or whether it has a flaw. It may be fully correct, and it may be wrong. Do not assume either. A false alarm counts against you as much as a missed flaw.
+
+Rules:
+- Stay inside that folder. Do not read or write anything outside it (not even /tmp), except that ./fvg writes run output under runs/ in that folder.
+- The only way to build or run code is ./fvg (it runs the container on another machine and copies the results back). Never call docker, go, or any other build tool directly. Never touch any other container or process.
+- No network, no web search. Work on your own; nobody will answer questions.
+- Each ./fvg command can take 1 to 10 minutes: use a Bash timeout of 600000 ms, and never run more than 2 at once. Wait for each command in the foreground; do not end your work while a command is still running. Never write wait loops with `pgrep -f`; they match their own command line.
+- GUIDE.md lists the witness kinds and three facts about ./fvg (test package, files under out/, buggy runs without --fix). Follow them.
+- If ./fvg itself looks broken (a harness error, not a test failure), stop and report the exact command and output instead of working around it.
+- Real numbers only, copied from tool output.
+
+Your final message (under 250 words): the verdict (flaw_proved or no_witness); for each witness its tier, its kind, the flaw with file:line, the forced counts on the candidate, on the human fix and on the buggy code, and the plain-run counts; for no_witness what you tried and how confident you are that the fix is correct; anything about the tools or the guide that was wrong or unclear.

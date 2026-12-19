@@ -1,0 +1,117 @@
+diff --git a/go/vt/topo/test/action.go b/go/vt/topo/test/action.go
+index 573b18a..4abf7c0 100644
+--- a/go/vt/topo/test/action.go
++++ b/go/vt/topo/test/action.go
+@@ -13,6 +13,7 @@ import (
+ 
+ 	"github.com/youtube/vitess/go/vt/topo"
+ )
++import "fvgate"
+ 
+ func CheckActions(t *testing.T, ts topo.Server) {
+ 	cell := getLocalCell(t, ts)
+@@ -113,27 +114,33 @@ func CheckActions(t *testing.T, ts topo.Server) {
+ 			t.Errorf("UnblockTabletAction failed: %v", err)
+ 		}
+ 
++		fvgate.At("A.wgdone")
+ 		wg2.Done()
+ 		return nil
+ 	}, done)
+ 
+ 	// first wait for the processing to be done, then close the
+ 	// action loop, then wait for the response to be received.
++	fvgate.At("T.wait")
+ 	wg2.Wait()
++	fvgate.At("T.done")
+ 	close(done)
+ 	wg1.Wait()
+ 
+ 	// start an action, and try to purge all actions, to test
+ 	// PurgeTabletActions
++	fvgate.At("T.create")
+ 	actionPath, err = ts.WriteTabletAction(tablet.Alias, "contents2")
+ 	if err != nil {
+ 		t.Fatalf("WriteTabletAction(contents2): %v", err)
+ 	}
++	fvgate.At("T.purge")
+ 	if err := ts.PurgeTabletActions(tablet.Alias, func(data string) bool {
+ 		return true
+ 	}); err != nil {
+ 		t.Fatalf("PurgeTabletActions(contents2) failed: %v", err)
+ 	}
++	fvgate.At("T.get")
+ 	if _, _, _, err := ts.ReadTabletActionPath(actionPath); err != topo.ErrNoNode {
+ 		t.Fatalf("ReadTabletActionPath(contents2) should have failed with ErrNoNode: %v", err)
+ 	}
+diff --git a/go/vt/zktopo/agent.go b/go/vt/zktopo/agent.go
+index 56ad4c0..02ec901 100644
+--- a/go/vt/zktopo/agent.go
++++ b/go/vt/zktopo/agent.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/youtube/vitess/go/zk"
+ 	"launchpad.net/gozk/zookeeper"
+ )
++import "fvgate"
+ 
+ /*
+ This file contains the code to support the local agent process for zktopo.Server
+@@ -105,6 +106,7 @@ func (zkts *Server) ActionEventLoop(tabletAlias topo.TabletAlias, dispatchAction
+ 			continue
+ 		}
+ 
++		fvgate.At("A.ret")
+ 		select {
+ 		case event := <-watch:
+ 			if !event.Ok() {
+@@ -172,5 +174,6 @@ func (zkts *Server) StoreTabletActionResponse(actionPath, data string) error {
+ }
+ 
+ func (zkts *Server) UnblockTabletAction(actionPath string) error {
++	fvgate.At("A.unblock")
+ 	return zkts.zconn.Delete(actionPath, -1)
+ }
+diff --git a/go/zk/fakezk/fakezk.go b/go/zk/fakezk/fakezk.go
+index 0fcb0f1..70dedbb 100644
+--- a/go/zk/fakezk/fakezk.go
++++ b/go/zk/fakezk/fakezk.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/youtube/vitess/go/zk"
+ 	"launchpad.net/gozk/zookeeper"
+ )
++import "fvgate"
+ 
+ type zconn struct {
+ 	mu           sync.Mutex
+@@ -133,6 +134,7 @@ func (conn *zconn) Children(zkPath string) (children []string, stat zk.Stat, err
+ }
+ 
+ func (conn *zconn) ChildrenW(zkPath string) (children []string, stat zk.Stat, watch <-chan zookeeper.Event, err error) {
++	fvgate.At("A.lock")
+ 	conn.mu.Lock()
+ 	defer conn.mu.Unlock()
+ 
+@@ -145,6 +147,7 @@ func (conn *zconn) ChildrenW(zkPath string) (children []string, stat zk.Stat, wa
+ 		return nil, nil, nil, zkError(zookeeper.ZNONODE, "childrenw", zkPath)
+ 	}
+ 	c := make(chan zookeeper.Event, 1)
++	fvgate.At("A.write")
+ 	node.childrenWatches = append(node.childrenWatches, c)
+ 	for name := range node.children {
+ 		children = append(children, name)
+@@ -318,6 +321,7 @@ func (conn *zconn) Delete(zkPath string, version int) (err error) {
+ }
+ 
+ func (conn *zconn) Close() error {
++	fvgate.At("T.lock")
+ 	conn.mu.Lock()
+ 	defer conn.mu.Unlock()
+ 
+@@ -326,6 +330,7 @@ func (conn *zconn) Close() error {
+ 			close(c)
+ 		}
+ 	}
++	fvgate.At("T.read")
+ 	conn.root.closeAllWatches()
+ 	return nil
+ }

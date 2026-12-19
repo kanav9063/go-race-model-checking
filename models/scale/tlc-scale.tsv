@@ -1,0 +1,5 @@
+noise=0	No error has been found	868 distinct states found	0.9s
+noise=1	No error has been found	33704 distinct states found	1.5s
+noise=2	No error has been found	1869204 distinct states found	9.2s
+noise=3	No error has been found	137454154 distinct states found	503.4s
+noise=4		338 distinct states found	1501.8s

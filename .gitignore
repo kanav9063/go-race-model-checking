@@ -1,0 +1,5 @@
+example/tla2tools.jar
+example/out/
+states/
+*_TTrace_*
+__pycache__/

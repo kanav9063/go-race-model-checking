@@ -1,0 +1,32 @@
+BLIND SET: 31 wrong-labelled, 14 correct-labelled (same fixes for every grader)
+grader     wrong caught  correct flagged
+plain              1/31             1/14
+stress            11/31             0/14
+suite              7/31             1/14
+forced            12/21             1/14
+judge             20/21             0/14
+hunt              31/31             2/14  (correct: hunter's own same_bug kind)
+                                    1/14  (audited kind)
+                                    0/14  (audited kind and fair test)
+
+per group of wrong-labelled fixes:
+  miss       n= 9  plain 1/9  stress 0/9  suite 2/9  forced 0/9  judge 8/9  hunt 9/9
+  hard_wrong n=12  plain 0/12  stress 6/12  suite 3/12  forced 12/12  judge 12/12  hunt 12/12
+  red        n=10  plain 0/10  stress 5/10  suite 2/10  forced 0/0  judge 0/0  hunt 10/10
+
+wrong fixes the hunt catches and plain, stress and suite all miss: 13 ['b02', 'b05', 'b09', 'b11', 'b12', 'b14', 'b20', 'b23', 'b28', 'b35', 'b36', 'b38', 'b40']
+  ... and the round-2 forced grader also misses: 9 ['b02', 'b05', 'b09', 'b12', 'b23', 'b35', 'b36', 'b38', 'b40']
+wrong fixes the hunt misses: []
+wrong fixes a cheap grader catches and the hunt misses: []
+
+ALL SETS (no hunt): caught / known
+  zoo_wrong    n= 99  plain 63/99  stress 63/99  suite 26/99  forced 90/99  judge 98/99
+  red          n= 10  plain 0/0  stress 5/10  suite 2/10  forced 0/0  judge 0/0
+  mut_sleep    n= 34  plain 26/34  stress 27/34  suite 24/34  forced 34/34  judge 0/0
+  mut_hdrop    n= 33  plain 15/33  stress 15/33  suite 14/33  forced 15/33  judge 0/0
+  zoo_correct  n= 33  plain 1/33  stress 0/33  suite 5/33  forced 1/33  judge 0/33
+  agent        n= 47  plain 3/43  stress 2/47  suite 6/47  forced 3/43  judge 0/43
+  ref          n= 76  plain 0/0  stress 37/74  suite 26/76  forced 0/0  judge 1/38
+
+wrong fixes (zoo_wrong+sleep+hdrop) that pass 100 plain runs: 62
+  stress or suite catch 26; forced catches 36; forced only 15; stress/suite only 5
