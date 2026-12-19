@@ -1,7 +1,7 @@
 /* Hand model H6: the fakezk test transcribed line by line onto gochan.h (GenMC).
  * Shared Go data: conn fields and the action directory node, and the test's local
  * actionPath, captured by the dispatch closure. -DFIXED = upstream fix. */
-#include "../lib/gochan.h"
+#include "gochan.h"
 
 go_mutex mu = GO_MUTEX_INIT;
 go_chan *cw[4];      int cw_len = 0;        /* actionDir.childrenWatches */
