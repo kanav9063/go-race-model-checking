@@ -3,7 +3,7 @@
 Code for the CSEE E6863 final report by Kanav Arora, Alex Mathai and Hailie Mitchell.
 
 - Report: [report/final-report.pdf](report/final-report.pdf)
-- Slides: to be added
+- Slides: [slides.pdf](slides.pdf)
 
 ## Run the example (one real race, three versions of the code)
 
